@@ -32,11 +32,11 @@ const HowItWorks: React.FC = () => {
         <div className="text-center mb-10">
           <h2
             id="how-it-works-heading"
-            className="text-3xl sm:text-4xl font-serif font-bold text-gray-900 dark:text-purple-50 mb-3"
+            className="text-3xl sm:text-4xl font-sans font-bold tracking-tight text-gray-900 dark:text-purple-50 mb-3"
           >
             How It Works
           </h2>
-          <p className="text-gray-600 dark:text-purple-200 max-w-2xl mx-auto">
+          <p className="text-base text-gray-600 dark:text-purple-200 max-w-2xl mx-auto font-light">
             Book tables fast — find the right spot, reserve your table, and enjoy a memorable meal.
           </p>
         </div>
@@ -54,10 +54,10 @@ const HowItWorks: React.FC = () => {
                 <div className="bg-purple-100 dark:bg-purple-900/50 p-4 rounded-full mb-4 w-16 h-16 flex items-center justify-center">
                   {step.icon}
                 </div>
-                <h3 className="text-xl font-serif font-semibold text-gray-900 dark:text-purple-50 mb-2">
+                <h3 className="text-lg font-sans font-semibold text-gray-900 dark:text-purple-50 mb-2">
                   {step.title}
                 </h3>
-                <p className="text-gray-600 dark:text-purple-200">
+                <p className="text-sm text-gray-600 dark:text-purple-200 font-light leading-relaxed">
                   {step.description}
                 </p>
               </div>

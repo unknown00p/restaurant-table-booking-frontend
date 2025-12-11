@@ -248,14 +248,14 @@ const SearchBar: React.FC = () => {
               </div>
 
               {/* Submit Button */}
-              <Button
-                type="submit"
-                className="bg-gradient-to-r from-[#46415f] to-[#3b3757] 
+            <Button
+            type="submit"
+            className="bg-gradient-to-r from-[#46415f] to-[#3b3757] 
            hover:from-[#322e4e] hover:to-[#383450] 
            dark:from-[#383450] dark:to-[#322e4e] 
            text-white font-semibold rounded-lg shadow-md hover:shadow-lg 
-           px-6 py-3 sm:px-8 sm:py-[22px] text-sm sm:text-base 
-           transition-all duration-200 border-0 whitespace-nowrap"
+             px-6 py-3 sm:px-8 sm:py-[22px] text-sm sm:text-base 
+             transition-all duration-200 border-0 whitespace-nowrap"
               >
                 Search
               </Button>
