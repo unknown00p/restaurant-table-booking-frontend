@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Calendar, Clock, Users } from "lucide-react";
+import { Calendar, Clock, Users, MapPin } from "lucide-react";
 import { Input } from "../ui/Input";
 import { Select } from "../ui/CustomSelect";
 import { Button } from "../ui/Button";
@@ -126,6 +126,7 @@ const SearchBar: React.FC = () => {
         }),
       }));
     }
+    setShow(false); // Close calendar after selection
   };
 
   useEffect(() => {
@@ -139,71 +140,134 @@ const SearchBar: React.FC = () => {
     }
   }, [searchParams]);
 
-  return (
-    <div className="bg-[#b26e4e] mx-6 flex flex-col items-center mb-6 pb-6 dark:bg-[#0a1023] shadow-2xl rounded-sm px-4 py-2">
-      <h1 className="text-xl text-white dark:text-white font-bold">
-        Search Restaurant
-      </h1>
-      <form
-        onSubmit={handleSubmit}
-        className="flex flex-wrap items-center gap-10 w-full max-w-5xl mx-auto mt-6 form"
-      >
-        <div className="flex items-center dark:text-white gap-2">
-          <div className="relative">
-            <Button
-              type="button"
-              id="dateBtn"
-              className="dark:bg-[#fff0] bg-white p-5 text-black dark:text-white flex items-center gap-3 border-[1px] border-[#374151] dark:hover:bg-[#fff0] hover:bg-[#ffff]"
-              onClick={() => setShow(!show)}
-            >
-              <Calendar size={16} className="" />
-              {selectedDate}
-            </Button>
+  // Close calendar when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (
+        !target.closest("#dateBtn") &&
+        !target.closest(".day-picker-container")
+      ) {
+        setShow(false);
+      }
+    };
 
-            {show && (
-              <DayPicker
-                mode="single"
-                disabled={{ before: new Date() }}
-                selected={convertStringDateToDate(String(selectedDate))}
-                onSelect={handleDateSelect}
-                className="pl-6 absolute z-30 -left-5 top-14 dark:bg-slate-600 bg-slate-300"
-              />
-            )}
+    if (show) {
+      document.addEventListener("click", handleClickOutside);
+      return () => document.removeEventListener("click", handleClickOutside);
+    }
+  }, [show]);
+
+  return (
+    <div className="relative w-full">
+      {/* Gradient Background */}
+      <div className="absolute inset-0 bg-[#ffffff] dark:bg-[#030712]" />
+
+      {/* Content Container */}
+      <div className="relative mx-6 mt-6 flex flex-col items-center mb-8 pb-8 shadow-lg rounded-lg px-4 py-8 sm:py-10 bg-gradient-to-r from-slate-800 via-slate-900 to-slate-800">
+        <div className="max-w-5xl w-full">
+          {/* Header Section */}
+          <div className="text-center mb-8">
+            <h1 className="text-3xl sm:text-4xl font-bold text-white mb-2 drop-shadow-lg">
+              Discover Your Perfect Restaurant
+            </h1>
+            <p className="text-orange-100 dark:text-slate-300 text-sm sm:text-base">
+              Find the best dining experiences tailored to your preferences
+            </p>
           </div>
-          <Select
-            name="time"
-            mainValue={params.time}
-            onChange={handleChange}
-            options={timeOptions}
-            className=""
-            leftIcon={<Clock size={16} />}
-          />
-          <Select
-            name="partySize"
-            mainValue={params.partySize}
-            onChange={handleChange}
-            options={peopleArray}
-            className=""
-            leftIcon={<Users size={16} />}
-          />
-        </div>
-        <div className="flex items-center gap-2">
-          <Input
-            type="text"
-            name="query"
-            placeholder="Location, Restaurant, or Cuisine"
-            value={params.query}
-            onChange={handleChange}
-            className="min-w-[300px] sm:w-[250px]"
-          />
-          <Button
-            type="submit"
-            className="bg-red-600 hover:bg-red-700 text-white px-6 py-5 rounded-sm"
+
+          {/* Search Form */}
+          <form
+            onSubmit={handleSubmit}
+            className="flex flex-col lg:flex-row items-stretch lg:items-center gap-4 sm:gap-6"
           >
-            Let’s go
-          </Button>
+            {/* Date, Time, Party Size - Top Row */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 flex-shrink-0">
+              {/* Date Picker */}
+              <div className="relative flex-1 sm:flex-none">
+                <Button
+                  type="button"
+                  id="dateBtn"
+                  className="w-full sm:w-auto bg-slate-700 hover:bg-slate-600 text-slate-300 px-4 lg:py-[22px] py-3 flex items-center justify-center sm:justify-start gap-3 border-0 shadow-md hover:shadow-lg transition-all duration-200 rounded-lg font-medium"
+                  onClick={() => setShow(!show)}
+                >
+                  <Calendar
+                    size={18}
+                    className="text-[#b8b1ff] flex-shrink-0"
+                  />
+                  <span className="text-sm sm:text-base">{selectedDate}</span>
+                </Button>
+
+                {/* Calendar Dropdown */}
+                {show && (
+                  <div className="day-picker-container absolute z-30 top-12 left-0 lg:right-[-85px] sm:left-auto dark:bg-slate-700 bg-slate-300 rounded-lg shadow-xl border border-orange-200 dark:border-slate-600 p-2">
+                    <DayPicker
+                      mode="single"
+                      disabled={{ before: new Date() }}
+                      selected={convertStringDateToDate(String(selectedDate))}
+                      onSelect={handleDateSelect}
+                      className="dark:text-white"
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* Time Picker */}
+              <Select
+                name="time"
+                mainValue={params.time}
+                onChange={handleChange}
+                options={timeOptions}
+                leftIcon={<Clock size={18} className="text-[#b8b1ff]" />}
+                className="flex-1 sm:flex-none dark:bg-slate-700 bg-slate-700 text-slate-300 border-slate-600 border-0 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 py-3 px-4 sm:py-2.5"
+              />
+
+              {/* Party Size Picker */}
+              <Select
+                name="partySize"
+                mainValue={params.partySize}
+                onChange={handleChange}
+                options={peopleArray}
+                leftIcon={<Users size={18} className="text-[#b8b1ff]" />}
+                className="flex-1 sm:flex-none bg-slate-700 dark:bg-slate-700 text-slate-300 border-slate-600 border-0 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 py-3 px-4 sm:py-2.5"
+              />
+            </div>
+
+            {/* Location/Search Input and Submit Button - Bottom Row */}
+            <div className="flex items-stretch gap-3 sm:gap-4 flex-1 lg:flex-none">
+              <div className="relative flex-1">
+                <Input
+                  type="text"
+                  name="query"
+                  placeholder="Location, Restaurant, or Cuisine"
+                  value={params.query}
+                  onChange={handleChange}
+                  leftIcon={<MapPin size={18} className="text-[#b8b1ff]" />}
+                  className="w-full dark:bg-slate-700 bg-slate-700 text-white border-slate-600 dark:placeholder:text-slate-200 placeholder:text-slate-200 border-0 rounded-lg shadow-md focus:ring-2 focus:ring-orange-400 dark:focus:ring-orange-500 focus:ring-offset-0 px-4 py-3 sm:py-2.5 pl-10 transition-all duration-200"
+                />
+              </div>
+
+              {/* Submit Button */}
+              <Button
+                type="submit"
+                className="bg-gradient-to-r from-[#46415f] to-[#3b3757] 
+           hover:from-[#322e4e] hover:to-[#383450] 
+           dark:from-[#383450] dark:to-[#322e4e] 
+           text-white font-semibold rounded-lg shadow-md hover:shadow-lg 
+           px-6 py-3 sm:px-8 sm:py-[22px] text-sm sm:text-base 
+           transition-all duration-200 border-0 whitespace-nowrap"
+              >
+                Search
+              </Button>
+            </div>
+          </form>
+
+          {/* Helper Text */}
+          <p className="text-center text-orange-50 dark:text-slate-400 text-xs sm:text-sm mt-4">
+            💡 Tip: Search for a location, restaurant name, or cuisine type
+          </p>
         </div>
-      </form>
+      </div>
     </div>
   );
 };
